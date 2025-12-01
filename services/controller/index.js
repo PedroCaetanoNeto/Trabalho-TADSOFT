@@ -40,7 +40,7 @@ app.get('/shipping/:cep', (req, res, next) => {
                 });
             }
         }
-    );
+    ); 
     app.get('/product/:id', (req, res, next) => {
         // Chama método do microsserviço.
         inventory.SearchProductByID({ id: req.params.id }, (err, product) => {
@@ -58,6 +58,37 @@ app.get('/shipping/:cep', (req, res, next) => {
         });
     });
 });
+// Rota para obter avaliações de um produto
+app.get('/reviews/:id', (req, res, next) => {
+    reviews.GetReviews({ id: req.params.id }, (err, reviewsData) => {
+        if (err) {
+            console.error(err);
+            res.status(500).send({ error: 'Falha ao recuperar avaliações' });
+        } else {
+            res.json(reviewsData);
+        }
+    });
+});
+
+// Rota para adicionar uma nova avaliação
+app.post('/reviews', (req, res, next) => {
+    const review = {
+        productId: req.body.productId,
+        username: req.body.username,
+        rating: req.body.rating,
+        comment: req.body.comment,
+    };
+
+    reviews.AddReview(review, (err, response) => {
+        if (err) {
+            console.error(err);
+            res.status(500).send({ error: 'Falha ao adicionar avaliação' });
+        } else {
+            res.json(response);
+        }
+    });
+});
+
 
 /**
  * Inicia o router
